@@ -57,17 +57,12 @@ It's a single file with nothing to install or unzip: just run it. Your browser m
 
 3. The app is at `target\release\ios-hud-helper.exe`.
 
-To build the Windows app from Linux:
+If the build stops with an error about NASM, run `set AWS_LC_SYS_PREBUILT_NASM=1` in the same
+window first (or install [NASM](https://www.nasm.us)).
 
-```bash
-rustup target add x86_64-pc-windows-gnu
-```
-
-```bash
-cargo build --release --target x86_64-pc-windows-gnu
-```
-
-(That needs the `mingw-w64` package installed.)
+The app has to be built on Windows: its graphics code (GPUI uses DirectX) is compiled with
+Microsoft's `fxc.exe`, which comes with Visual Studio's C++ tools. The Rust installer offers
+to install those for you.
 
 Run the tests. The second command also downloads the real image files, about 25 MB:
 
@@ -93,7 +88,7 @@ GitHub builds the app automatically (see `.github/workflows/build.yml`):
 
 | File | What it does |
 | --- | --- |
-| `src/main.rs` | The window: buttons, device picker, game list, activity log. Uses [egui](https://github.com/emilk/egui). |
+| `src/main.rs` | The window: buttons, device picker, game list, activity log. Uses [GPUI](https://gpui.rs) (the UI framework behind the Zed editor) and the [GPUI Kit](https://gpui-kit.com) components. |
 | `src/device.rs` | Everything that talks to the iPhone/iPad, using the [idevice](https://github.com/jkcoxson/idevice) library. |
 | `src/ddi.rs` | Downloads and caches the Developer Disk Image files. |
 | `src/worker.rs` | Runs slow work in the background so the window never freezes. |

@@ -5,7 +5,7 @@
 //! back to the window through a channel (a thread-safe queue).
 
 use std::future::Future;
-use std::sync::mpsc::{Receiver, Sender, channel};
+use async_channel::{Receiver, Sender, unbounded as channel};
 
 use crate::device::{AppInfo, DeviceInfo, DeviceStatus};
 
@@ -31,13 +31,11 @@ pub enum Msg {
 #[derive(Clone)]
 pub struct Reporter {
     tx: Sender<Msg>,
-    ctx: eframe::egui::Context,
 }
 
 impl Reporter {
     pub fn send(&self, msg: Msg) {
-        let _ = self.tx.send(msg);
-        self.ctx.request_repaint(); // wake the window up so it shows the message
+        let _ = self.tx.try_send(msg); // the window awaits this channel, so sending also wakes it
     }
     pub fn log(&self, text: impl Into<String>) {
         self.send(Msg::Log(LogKind::Info, text.into()));
@@ -62,9 +60,9 @@ pub struct Worker {
 }
 
 impl Worker {
-    pub fn new(ctx: eframe::egui::Context) -> Self {
+    pub fn new() -> Self {
         let (tx, inbox) = channel();
-        Self { reporter: Reporter { tx, ctx }, inbox }
+        Self { reporter: Reporter { tx }, inbox }
     }
 
     /// Starts a background job on its own thread. Any error it returns is shown in the log.
@@ -98,6 +96,6 @@ impl Reporter {
     /// A reporter for tests that just collects messages.
     pub fn for_tests() -> (Self, Receiver<Msg>) {
         let (tx, rx) = channel();
-        (Self { tx, ctx: eframe::egui::Context::default() }, rx)
+        (Self { tx }, rx)
     }
 }

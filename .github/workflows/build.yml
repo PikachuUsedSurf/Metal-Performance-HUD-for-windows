@@ -24,18 +24,21 @@ permissions:
 
 jobs:
   build:
-    # We build the Windows app on Linux ("cross-compiling"). It's fast and needs no Windows-only tools.
-    runs-on: ubuntu-latest
+    # GPUI draws with DirectX, and its shaders can only be compiled by Microsoft's fxc.exe,
+    # which runs on Windows. So we build on a Windows machine.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash # Git Bash, so the same commands work as on Linux/macOS
+    env:
+      AWS_LC_SYS_PREBUILT_NASM: 1 # the encryption library uses its ready-made assembly instead of needing NASM
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Rust and the Windows toolchain
+      - name: Install Rust
         run: |
           rustup toolchain install stable --profile minimal
           rustup default stable
-          rustup target add x86_64-pc-windows-gnu
-          sudo apt-get update
-          sudo apt-get install -y mingw-w64
 
       - uses: Swatinem/rust-cache@v2 # makes later builds much faster
 
@@ -43,12 +46,12 @@ jobs:
         run: cargo test
 
       - name: Build the Windows app
-        run: cargo build --release --target x86_64-pc-windows-gnu
+        run: cargo build --release
 
       - name: Package
         run: |
           mkdir -p dist
-          cp target/x86_64-pc-windows-gnu/release/ios-hud-helper.exe dist/
+          cp target/release/ios-hud-helper.exe dist/
 
       # Upload the .exe on its own. "archive: false" stops GitHub from wrapping it in a zip,
       # so the download is the app itself, named ios-hud-helper.exe.

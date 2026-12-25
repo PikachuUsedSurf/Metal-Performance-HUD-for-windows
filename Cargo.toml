@@ -6,8 +6,9 @@ description = "A small Windows app that unlocks the iPhone/iPad Developer menu a
 publish = false
 
 [dependencies]
-# The window and buttons (egui is an "immediate mode" GUI library: the screen is redrawn every frame).
-eframe = "0.37"
+# The window and buttons: GPUI (the GPU-accelerated UI framework behind the Zed editor) plus its component library.
+gpui-kit = "1.1"
+async-channel = "2"      # hands messages from background jobs to the window
 
 # Talks to iPhones and iPads over USB, the same way a Mac with Xcode would.
 # The version is pinned exactly ("=") because this library still changes a lot between releases.
