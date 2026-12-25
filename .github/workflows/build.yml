@@ -48,6 +48,14 @@ jobs:
       - name: Build the Windows app
         run: cargo build --release
 
+      # Fails if the .exe would need the Visual C++ Redistributable (see .cargo/config.toml).
+      - name: Check the app needs nothing extra installed
+        run: |
+          vswhere="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
+          dumpbin="$(cygpath -u "$("$vswhere" -latest -find '**/Hostx64/x64/dumpbin.exe' | head -1 | tr -d '\r')")"
+          "$dumpbin" -nologo -dependents target/release/ios-hud-helper.exe | tee deps.txt
+          if grep -qiE 'vcruntime|msvcp' deps.txt; then echo "The app needs the Visual C++ Redistributable"; exit 1; fi
+
       - name: Package
         run: |
           mkdir -p dist
