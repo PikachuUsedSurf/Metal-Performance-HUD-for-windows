@@ -1,6 +1,6 @@
 [package]
 name = "ios-hud-helper"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "A small Windows app that unlocks the iPhone/iPad Developer menu and launches games with the Metal Performance HUD."
 publish = false
